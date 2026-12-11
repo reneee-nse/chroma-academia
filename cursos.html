@@ -1,24 +1,25 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Chroma Academia de Arte: cursos y talleres creativos para niños y adultos.">
-<title>Cursos | Chroma Academia de Arte</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Descubre los cursos y talleres de Chroma Academia de Arte en Chihuahua.">
+    <meta name="theme-color" content="#3A1050">
+    <title>Cursos y talleres | Chroma Academia de Arte</title>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
 <body>
+
 <header class="header">
     <a class="brand" href="index.html">
         <span class="brand-icon">C</span>
         <span>CHROMA<small>ACADEMIA DE ARTE</small></span>
     </a>
 
-    <button class="menu-button" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <button class="menu-button" aria-label="Abrir menú" aria-expanded="false">
+        ☰
+    </button>
 
     <nav class="nav">
         <a href="index.html">Inicio</a>
@@ -31,17 +32,79 @@
 </header>
 
 <main>
-<section class="section courses">
-    <p class="kicker">APRENDE Y EXPERIMENTA</p>
-    <h1>Encuentra tu <em>taller.</em></h1>
-    <p class="intro-text">Propuestas creativas para distintas edades, intereses y niveles de experiencia.</p>
 
-    <div id="course-grid" class="course-grid" style="margin-top:42px">
-        <p class="small-note">Cargando cursos...</p>
-    </div>
+    <section class="section courses">
+        <p class="kicker">01 / APRENDE Y EXPERIMENTA</p>
 
-    <p id="courses-message" class="small-note" aria-live="polite"></p>
-</section>
+        <h1>
+            Encuentra tu <em>taller.</em>
+        </h1>
+
+        <p class="intro-text">
+            Cada persona tiene una manera única de expresarse.
+            Descubre nuestras propuestas artísticas y encuentra
+            una actividad que te inspire a crear.
+        </p>
+
+        <div
+            id="course-grid"
+            class="course-grid"
+            style="margin-top:42px;"
+        >
+            <p class="small-note">Cargando cursos...</p>
+        </div>
+
+        <p
+            id="courses-message"
+            class="small-note"
+            aria-live="polite"
+        ></p>
+    </section>
+
+    <section class="quote">
+        <span>“</span>
+
+        <blockquote>
+            No se trata de hacerlo perfecto, sino de descubrir
+            todo lo que eres capaz de crear.
+        </blockquote>
+
+        <small>CHROMA · ACADEMIA DE ARTE</small>
+    </section>
+
+    <section class="section about">
+        <p class="kicker">¿YA ENCONTRASTE TU ACTIVIDAD?</p>
+
+        <div class="two-col">
+            <h2>
+                Tu siguiente paso<br>
+                comienza <em>aquí.</em>
+            </h2>
+
+            <div>
+                <p class="large">
+                    Consulta los horarios y precios de las actividades
+                    disponibles.
+                </p>
+
+                <p>
+                    Si tienes alguna pregunta sobre edades, materiales
+                    o disponibilidad, podemos ayudarte.
+                </p>
+
+                <a class="arrow-link" href="horarios.html">
+                    Consultar horarios y precios ↗
+                </a>
+
+                <br>
+
+                <a class="arrow-link" href="inscripciones.html">
+                    Solicitar información ↗
+                </a>
+            </div>
+        </div>
+    </section>
+
 </main>
 
 <footer class="footer">
@@ -49,8 +112,12 @@
         <span class="brand-icon">C</span>
         <span>CHROMA<small>ACADEMIA DE ARTE</small></span>
     </a>
+
     <p>Un espacio para imaginar, crear y compartir.</p>
-    <small>© <span id="year"></span> Chroma Academia de Arte</small>
+
+    <small>
+        © <span id="year"></span> Chroma Academia de Arte
+    </small>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -68,7 +135,7 @@ function createCourseCard(course) {
     if (course.image_url) {
         const image = document.createElement("img");
         image.src = course.image_url;
-        image.alt = course.name;
+        image.alt = course.name || "Curso de Chroma Academia de Arte";
         image.loading = "lazy";
         article.appendChild(image);
     }
@@ -99,6 +166,11 @@ function createCourseCard(course) {
             style: "currency",
             currency: course.currency || "MXN"
         }).format(course.price);
+
+        content.appendChild(price);
+    } else {
+        const price = document.createElement("p");
+        price.textContent = "Consulta nuestros precios";
         content.appendChild(price);
     }
 
@@ -108,6 +180,7 @@ function createCourseCard(course) {
     content.appendChild(link);
 
     article.appendChild(content);
+
     return article;
 }
 
@@ -119,14 +192,19 @@ async function loadCourses() {
             .eq("is_active", true)
             .order("created_at", { ascending: false });
 
-        if (error) throw error;
+        if (error) {
+            throw error;
+        }
 
         courseGrid.replaceChildren();
 
         if (!courses || courses.length === 0) {
-            coursesMessage.textContent = "Por el momento no hay cursos disponibles. ¡Vuelve pronto!";
+            coursesMessage.textContent =
+                "Por el momento no hay cursos disponibles. ¡Vuelve pronto!";
             return;
         }
+
+        coursesMessage.textContent = "";
 
         courses.forEach(course => {
             courseGrid.appendChild(createCourseCard(course));
@@ -134,12 +212,16 @@ async function loadCourses() {
 
     } catch (error) {
         console.error("Error al cargar los cursos:", error);
+
         courseGrid.replaceChildren();
-        coursesMessage.textContent = "No fue posible cargar los cursos. Inténtalo más tarde.";
+
+        coursesMessage.textContent =
+            "No fue posible cargar los cursos. Inténtalo más tarde.";
     }
 }
 
 loadCourses();
 </script>
+
 </body>
 </html>

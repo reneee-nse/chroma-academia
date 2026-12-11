@@ -1,32 +1,32 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <meta name="description" content="Conoce las obras, procesos y momentos creativos de Chroma Academia de Arte.">
-
+    <meta name="description" content="Explora las obras, procesos y momentos creativos de Chroma Academia de Arte.">
+    <meta name="theme-color" content="#3A1050">
     <title>Galería | Chroma Academia de Arte</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="assets/css/style.css">
 
     <style>
         .gallery-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 24px;
+            margin-top: 42px;
         }
 
         .gallery-item {
             overflow: hidden;
-            border-radius: 8px;
-            background: #efede6;
+            border-radius: 12px;
+            background: #fff;
+            border: 1px solid rgba(58, 16, 80, 0.10);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 35px rgba(42, 22, 54, 0.12);
         }
 
         .gallery-item img {
@@ -37,187 +37,218 @@
         }
 
         .gallery-item-content {
-            padding: 18px;
+            padding: 20px;
         }
 
         .gallery-item-content h2 {
-            font-size: 21px;
-            margin-bottom: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            line-height: 1.4;
+            margin: 0 0 8px;
+            color: #3A1050;
         }
 
         .gallery-item-content p {
-            color: #666;
+            color: #665c69;
             margin: 0;
+            font-size: 14px;
         }
 
         .gallery-message {
             text-align: center;
             padding: 40px 20px;
-            color: #666;
+            color: #665c69;
         }
 
-        .gallery-item img:not([src]),
-        .gallery-item img[src=""] {
-            display: none;
+        @media (max-width: 900px) {
+            .gallery-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 560px) {
+            .gallery-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .gallery-item img {
+                height: 250px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <header class="header">
+<header class="header">
+    <a class="brand" href="index.html">
+        <span class="brand-icon">C</span>
+        <span>CHROMA<small>ACADEMIA DE ARTE</small></span>
+    </a>
 
-        <a class="brand" href="index.html">
-            <span class="brand-icon">C</span>
-            <span>CHROMA<small>ACADEMIA DE ARTE</small></span>
-        </a>
+    <button class="menu-button" aria-label="Abrir menú" aria-expanded="false">
+        ☰
+    </button>
 
-        <button class="menu-button"
-                aria-label="Abrir menú"
-                aria-expanded="false">
-            ☰
-        </button>
+    <nav class="nav">
+        <a href="index.html">Inicio</a>
+        <a href="cursos.html">Cursos</a>
+        <a href="horarios.html">Horarios y precios</a>
+        <a href="galeria.html">Galería</a>
+        <a href="contacto.html">Contacto</a>
+        <a class="nav-cta" href="inscripciones.html">Inscríbete ↗</a>
+    </nav>
+</header>
 
-        <nav class="nav">
-            <a href="index.html">Inicio</a>
-            <a href="cursos.html">Cursos</a>
-            <a href="horarios.html">Horarios y precios</a>
-            <a href="galeria.html">Galería</a>
-            <a href="contacto.html">Contacto</a>
-            <a class="nav-cta" href="inscripciones.html">Inscríbete ↗</a>
-        </nav>
+<main>
 
-    </header>
+    <section class="section gallery">
+        <p class="kicker">03 / INSPIRACIÓN EN COLOR</p>
 
-    <main>
+        <h1>
+            Un poco de <em>inspiración.</em>
+        </h1>
 
-        <section class="section gallery">
+        <p class="intro-text">
+            Cada creación cuenta una historia. Descubre los trabajos,
+            procesos y momentos que forman parte de nuestra comunidad creativa.
+        </p>
 
-            <p class="kicker">INSPIRACIÓN EN COLOR</p>
+        <div id="gallery-message" class="gallery-message">
+            Cargando fotografías...
+        </div>
 
-            <h1>Un poco de <em>inspiración.</em></h1>
+        <div id="gallery-grid" class="gallery-grid"></div>
+    </section>
 
-            <p class="intro-text">
-                Obras, procesos y momentos del universo creativo de Chroma.
-            </p>
+    <section class="quote">
+        <span>“</span>
 
-            <div id="gallery-message" class="gallery-message">
-                Cargando fotografías...
+        <blockquote>
+            Cada obra es una oportunidad para descubrir algo nuevo.
+        </blockquote>
+
+        <small>CHROMA · ACADEMIA DE ARTE</small>
+    </section>
+
+    <section class="section about">
+        <div class="two-col">
+            <h2>
+                ¿Te gustaría crear<br>
+                algo <em>propio?</em>
+            </h2>
+
+            <div>
+                <p class="large">
+                    Tu imaginación puede convertirse en tu próxima obra.
+                </p>
+
+                <p>
+                    Conoce nuestras actividades y encuentra un espacio
+                    para experimentar con diferentes técnicas artísticas.
+                </p>
+
+                <a class="arrow-link" href="cursos.html">
+                    Explorar cursos y talleres ↗
+                </a>
             </div>
+        </div>
+    </section>
 
-            <div id="gallery-grid"
-                 class="gallery-grid"
-                 style="margin-top:42px">
-            </div>
+</main>
 
-        </section>
+<footer class="footer">
+    <a class="brand footer-brand" href="index.html">
+        <span class="brand-icon">C</span>
+        <span>CHROMA<small>ACADEMIA DE ARTE</small></span>
+    </a>
 
-    </main>
+    <p>Un espacio para imaginar, crear y compartir.</p>
 
-    <footer class="footer">
+    <small>
+        © <span id="year"></span> Chroma Academia de Arte
+    </small>
+</footer>
 
-        <a class="brand footer-brand" href="index.html">
-            <span class="brand-icon">C</span>
-            <span>CHROMA<small>ACADEMIA DE ARTE</small></span>
-        </a>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase.js"></script>
+<script src="assets/js/app.js"></script>
 
-        <p>Un espacio para imaginar, crear y compartir.</p>
+<script>
+async function loadGallery() {
+    const galleryGrid = document.getElementById("gallery-grid");
+    const galleryMessage = document.getElementById("gallery-message");
 
-        <small>
-            © <span id="year"></span> Chroma Academia de Arte
-        </small>
+    try {
+        const { data: photos, error } = await supabaseClient
+            .from("gallery_items")
+            .select("id, title, description, image_url, sort_order")
+            .eq("is_visible", true)
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: false });
 
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="assets/js/supabase.js"></script>
-    <script src="assets/js/app.js"></script>
-
-    <script>
-        async function loadGallery() {
-            const galleryGrid =
-                document.getElementById("gallery-grid");
-
-            const galleryMessage =
-                document.getElementById("gallery-message");
-
-            try {
-                const { data: photos, error } =
-                    await supabaseClient
-                        .from("gallery_items")
-                        .select("id, title, description, image_url, sort_order")
-                        .eq("is_visible", true)
-                        .order("sort_order", { ascending: true })
-                        .order("created_at", { ascending: false });
-
-                if (error) throw error;
-
-                galleryGrid.innerHTML = "";
-
-                if (!photos || photos.length === 0) {
-                    galleryMessage.textContent =
-                        "Próximamente compartiremos fotografías de nuestras actividades y obras.";
-
-                    return;
-                }
-
-                photos.forEach(photo => {
-                    const item = document.createElement("article");
-                    item.className = "gallery-item";
-
-                    const image = document.createElement("img");
-                    image.src = photo.image_url;
-                    image.alt = photo.title || "Fotografía de Chroma";
-                    image.loading = "lazy";
-
-                    image.addEventListener("error", () => {
-                        item.remove();
-                    });
-
-                    item.appendChild(image);
-
-                    if (photo.title || photo.description) {
-                        const content =
-                            document.createElement("div");
-
-                        content.className = "gallery-item-content";
-
-                        if (photo.title) {
-                            const title =
-                                document.createElement("h2");
-
-                            title.textContent = photo.title;
-                            content.appendChild(title);
-                        }
-
-                        if (photo.description) {
-                            const description =
-                                document.createElement("p");
-
-                            description.textContent =
-                                photo.description;
-
-                            content.appendChild(description);
-                        }
-
-                        item.appendChild(content);
-                    }
-
-                    galleryGrid.appendChild(item);
-                });
-
-                galleryMessage.style.display = "none";
-
-            } catch (error) {
-                console.error("Error al cargar la galería:", error);
-
-                galleryMessage.textContent =
-                    "No fue posible cargar la galería en este momento. Inténtalo más tarde.";
-            }
+        if (error) {
+            throw error;
         }
 
-        loadGallery();
-    </script>
+        galleryGrid.replaceChildren();
+
+        if (!photos || photos.length === 0) {
+            galleryMessage.textContent =
+                "Próximamente compartiremos fotografías de nuestras actividades y obras.";
+            return;
+        }
+
+        photos.forEach(photo => {
+            const item = document.createElement("article");
+            item.className = "gallery-item";
+
+            const image = document.createElement("img");
+            image.src = photo.image_url;
+            image.alt = photo.title || "Fotografía de Chroma";
+            image.loading = "lazy";
+
+            image.addEventListener("error", () => {
+                item.remove();
+            });
+
+            item.appendChild(image);
+
+            if (photo.title || photo.description) {
+                const content = document.createElement("div");
+                content.className = "gallery-item-content";
+
+                if (photo.title) {
+                    const title = document.createElement("h2");
+                    title.textContent = photo.title;
+                    content.appendChild(title);
+                }
+
+                if (photo.description) {
+                    const description = document.createElement("p");
+                    description.textContent = photo.description;
+                    content.appendChild(description);
+                }
+
+                item.appendChild(content);
+            }
+
+            galleryGrid.appendChild(item);
+        });
+
+        galleryMessage.style.display = "none";
+
+    } catch (error) {
+        console.error("Error al cargar la galería:", error);
+
+        galleryMessage.textContent =
+            "No fue posible cargar la galería en este momento. Inténtalo más tarde.";
+    }
+}
+
+loadGallery();
+</script>
 
 </body>
 </html>
