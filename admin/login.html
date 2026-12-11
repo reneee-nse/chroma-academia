@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso administrativo | Chroma</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f1eb;
+            font-family: Arial, sans-serif;
+        }
+
+        .login-card {
+            background: white;
+            width: min(90%, 400px);
+            padding: 36px;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(0,0,0,.08);
+        }
+
+        .login-card h1 {
+            margin-bottom: 8px;
+        }
+
+        .login-card p {
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        .login-card label {
+            display: block;
+            margin: 16px 0 6px;
+        }
+
+        .login-card input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .login-card button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 13px;
+            border: 0;
+            border-radius: 6px;
+            background: #29233d;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #message {
+            margin-top: 16px;
+            color: #b42318;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="login-card">
+        <h1>Chroma</h1>
+        <p>Panel de administración</p>
+
+        <form id="login-form">
+            <label for="email">Correo electrónico</label>
+            <input
+                type="email"
+                id="email"
+                required
+                autocomplete="username"
+            >
+
+            <label for="password">Contraseña</label>
+            <input
+                type="password"
+                id="password"
+                required
+                autocomplete="current-password"
+            >
+
+            <button type="submit" id="login-button">
+                Iniciar sesión
+            </button>
+
+            <div id="message" role="alert"></div>
+        </form>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../assets/js/supabase.js"></script>
+
+    <script>
+        const form = document.getElementById("login-form");
+        const message = document.getElementById("message");
+        const button = document.getElementById("login-button");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            message.textContent = "";
+            button.disabled = true;
+            button.textContent = "Verificando...";
+
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            try {
+                const { data, error } =
+                    await supabaseClient.auth.signInWithPassword({
+                        email,
+                        password
+                    });
+
+                if (error) throw error;
+
+                const { data: isAdmin, error: adminError } =
+                    await supabaseClient.rpc("is_admin");
+
+                if (adminError) throw adminError;
+
+                if (!isAdmin) {
+                    await supabaseClient.auth.signOut();
+                    throw new Error(
+                        "Esta cuenta no tiene permisos de administrador."
+                    );
+                }
+
+                window.location.href = "/admin/";
+            } catch (error) {
+                message.textContent =
+                    error.message || "No se pudo iniciar sesión.";
+            } finally {
+                button.disabled = false;
+                button.textContent = "Iniciar sesión";
+            }
+        });
+    </script>
+
+</body>
+</html>
+
