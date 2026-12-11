@@ -20,13 +20,13 @@
             margin: 30px 0;
         }
 
-        .admin-form label {
+        .admin-form > label {
             display: block;
             margin: 15px 0 6px;
             font-weight: 600;
         }
 
-        .admin-form input,
+        .admin-form input:not([type="checkbox"]),
         .admin-form select {
             box-sizing: border-box;
             width: 100%;
@@ -42,6 +42,32 @@
             gap: 16px;
         }
 
+        .day-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin: 12px 0 20px;
+        }
+
+        .day-options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 10px;
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .day-options input {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+        }
+
         .admin-form button,
         .schedule-item button {
             padding: 11px 18px;
@@ -49,6 +75,11 @@
             border-radius: 5px;
             cursor: pointer;
             font: inherit;
+        }
+
+        .admin-form button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .save-button,
@@ -115,6 +146,12 @@
             margin-top: 12px;
         }
 
+        .form-help {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 5px 0 12px;
+        }
+
         @media (max-width: 550px) {
             .admin-form {
                 padding: 18px;
@@ -145,7 +182,7 @@
 
         <form id="schedule-form" class="admin-form">
 
-            <h2 id="form-title">Agregar un horario</h2>
+            <h2 id="form-title">Agregar horarios</h2>
 
             <input type="hidden" id="schedule-id">
 
@@ -154,17 +191,41 @@
                 <option value="">Cargando cursos...</option>
             </select>
 
-            <label for="day-of-week">Día de la semana *</label>
-            <select id="day-of-week" required>
-                <option value="">Selecciona un día</option>
-                <option value="0">Domingo</option>
-                <option value="1">Lunes</option>
-                <option value="2">Martes</option>
-                <option value="3">Miércoles</option>
-                <option value="4">Jueves</option>
-                <option value="5">Viernes</option>
-                <option value="6">Sábado</option>
-            </select>
+            <label>Días de la semana *</label>
+            <p class="form-help">
+                Puedes seleccionar uno o varios días para el mismo horario.
+            </p>
+
+            <div class="day-options">
+                <label>
+                    <input type="checkbox" name="day-of-week" value="0">
+                    Domingo
+                </label>
+                <label>
+                    <input type="checkbox" name="day-of-week" value="1">
+                    Lunes
+                </label>
+                <label>
+                    <input type="checkbox" name="day-of-week" value="2">
+                    Martes
+                </label>
+                <label>
+                    <input type="checkbox" name="day-of-week" value="3">
+                    Miércoles
+                </label>
+                <label>
+                    <input type="checkbox" name="day-of-week" value="4">
+                    Jueves
+                </label>
+                <label>
+                    <input type="checkbox" name="day-of-week" value="5">
+                    Viernes
+                </label>
+                <label>
+                    <input type="checkbox" name="day-of-week" value="6">
+                    Sábado
+                </label>
+            </div>
 
             <div class="form-grid">
 
@@ -193,7 +254,7 @@
             </label>
 
             <button type="submit" class="save-button" id="save-button">
-                Guardar horario
+                Guardar horarios
             </button>
 
             <button type="button" class="cancel-button"
@@ -226,8 +287,13 @@ const list = document.getElementById("schedule-list");
 const message = document.getElementById("message");
 
 const days = [
-    "Domingo", "Lunes", "Martes", "Miércoles",
-    "Jueves", "Viernes", "Sábado"
+    "Domingo",
+    "Lunes",
+    "Martes",
+    "Miércoles",
+    "Jueves",
+    "Viernes",
+    "Sábado"
 ];
 
 async function checkAccess() {
@@ -362,33 +428,54 @@ async function loadSchedules() {
         );
 
         item.append(
-            title, day, time, spots, status,
-            editButton, toggleButton, deleteButton
+            title,
+            day,
+            time,
+            spots,
+            status,
+            editButton,
+            toggleButton,
+            deleteButton
         );
 
         list.appendChild(item);
     });
 }
 
+function getSelectedDays() {
+    return Array.from(
+        document.querySelectorAll('input[name="day-of-week"]:checked')
+    ).map(input => Number(input.value));
+}
+
 function editSchedule(schedule) {
     document.getElementById("schedule-id").value = schedule.id;
+
     document.getElementById("course-id").value =
         schedule.course_id ?? "";
-    document.getElementById("day-of-week").value =
-        String(schedule.day_of_week);
+
+    document.querySelectorAll('input[name="day-of-week"]').forEach(input => {
+        input.checked = Number(input.value) === schedule.day_of_week;
+    });
+
     document.getElementById("start-time").value =
         schedule.start_time.slice(0, 5);
+
     document.getElementById("end-time").value =
         schedule.end_time.slice(0, 5);
+
     document.getElementById("available-spots").value =
         schedule.available_spots ?? "";
+
     document.getElementById("schedule-active").checked =
         schedule.is_active !== false;
 
     document.getElementById("form-title").textContent =
-        "Editar horario";
+        "Editar horario individual";
+
     document.getElementById("save-button").textContent =
         "Guardar cambios";
+
     document.getElementById("cancel-button").hidden = false;
 
     form.scrollIntoView({ behavior: "smooth" });
@@ -399,10 +486,13 @@ function resetForm() {
 
     document.getElementById("schedule-id").value = "";
     document.getElementById("schedule-active").checked = true;
+
     document.getElementById("form-title").textContent =
-        "Agregar un horario";
+        "Agregar horarios";
+
     document.getElementById("save-button").textContent =
-        "Guardar horario";
+        "Guardar horarios";
+
     document.getElementById("cancel-button").hidden = true;
 
     message.textContent = "";
@@ -424,47 +514,113 @@ form.addEventListener("submit", async event => {
         const end = document.getElementById("end-time").value;
         const spotsValue = document.getElementById("available-spots").value;
 
-        if (end <= start) {
+        const selectedDays = getSelectedDays();
+
+        const courseId = Number(
+            document.getElementById("course-id").value
+        );
+
+        if (!courseId) {
+            throw new Error("Selecciona un curso.");
+        }
+
+        if (selectedDays.length === 0) {
+            throw new Error("Selecciona al menos un día.");
+        }
+
+        if (id && selectedDays.length !== 1) {
+            throw new Error(
+                "Al editar un horario, selecciona solamente un día."
+            );
+        }
+
+        if (!start || !end || end <= start) {
             throw new Error(
                 "La hora de finalización debe ser posterior al inicio."
             );
         }
 
-        const scheduleData = {
-            course_id: Number(document.getElementById("course-id").value),
-            day_of_week: Number(document.getElementById("day-of-week").value),
+        const spots = spotsValue === "" ? null : Number(spotsValue);
+
+        if (spots !== null &&
+            (!Number.isInteger(spots) || spots < 0)) {
+            throw new Error(
+                "Los cupos deben ser un número entero igual o mayor a cero."
+            );
+        }
+
+        const commonData = {
+            course_id: courseId,
             start_time: start,
             end_time: end,
-            available_spots: spotsValue === ""
-                ? null : Number(spotsValue),
+            available_spots: spots,
             is_active: document.getElementById("schedule-active").checked
         };
 
-        if (!scheduleData.course_id) {
-            throw new Error("Selecciona un curso.");
+        // Comprobar si ya existe el mismo curso, día y horario.
+        for (const day of selectedDays) {
+            let duplicateQuery = supabaseClient
+                .from("schedules")
+                .select("id")
+                .eq("course_id", courseId)
+                .eq("day_of_week", day)
+                .eq("start_time", start)
+                .eq("end_time", end);
+
+            if (id) {
+                duplicateQuery = duplicateQuery.neq("id", id);
+            }
+
+            const { data: duplicates, error: duplicateError } =
+                await duplicateQuery;
+
+            if (duplicateError) throw duplicateError;
+
+            if (duplicates && duplicates.length > 0) {
+                throw new Error(
+                    "Ya existe ese horario para el día " +
+                    days[day] + "."
+                );
+            }
         }
 
-        if (scheduleData.available_spots !== null &&
-            (!Number.isInteger(scheduleData.available_spots) ||
-             scheduleData.available_spots < 0)) {
-            throw new Error("Los cupos deben ser un número entero igual o mayor a cero.");
-        }
+        let result;
 
-        const result = id
-            ? await supabaseClient.from("schedules")
-                .update(scheduleData).eq("id", id)
-            : await supabaseClient.from("schedules")
-                .insert([scheduleData]);
+        if (id) {
+            // Editar un solo registro.
+            result = await supabaseClient
+                .from("schedules")
+                .update({
+                    ...commonData,
+                    day_of_week: selectedDays[0]
+                })
+                .eq("id", id);
+
+        } else {
+            // Crear un registro independiente por cada día.
+            const schedulesToInsert = selectedDays.map(day => ({
+                ...commonData,
+                day_of_week: day
+            }));
+
+            result = await supabaseClient
+                .from("schedules")
+                .insert(schedulesToInsert);
+        }
 
         if (result.error) throw result.error;
 
-        message.textContent = "Horario guardado correctamente.";
+        message.textContent = id
+            ? "Horario actualizado correctamente."
+            : selectedDays.length +
+              " horario(s) guardado(s) correctamente.";
 
         resetForm();
         await loadSchedules();
 
     } catch (error) {
         message.textContent = "Error: " + error.message;
+
     } finally {
         saveButton.disabled = false;
     }
