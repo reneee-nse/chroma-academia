@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administrar horarios | Chroma</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        .schedules-admin {
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        .admin-form {
+            background: #efede6;
+            padding: 28px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+
+        .admin-form label {
+            display: block;
+            margin: 15px 0 6px;
+            font-weight: 600;
+        }
+
+        .admin-form input,
+        .admin-form select {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font: inherit;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .admin-form button,
+        .schedule-item button {
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 5px;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .save-button,
+        .edit-button {
+            background: #29233d;
+            color: white;
+        }
+
+        .cancel-button {
+            background: #ddd;
+            margin: 20px 0 0 8px;
+        }
+
+        .schedule-list {
+            display: grid;
+            gap: 16px;
+            margin-top: 25px;
+        }
+
+        .schedule-item {
+            background: white;
+            border: 1px solid #e5e1da;
+            border-radius: 9px;
+            padding: 20px;
+        }
+
+        .schedule-item h3 {
+            margin-top: 0;
+        }
+
+        .schedule-item p {
+            margin: 7px 0;
+        }
+
+        .schedule-item button {
+            margin: 12px 8px 0 0;
+        }
+
+        .delete-button {
+            background: #f4d9d5;
+            color: #842d20;
+        }
+
+        .status-active {
+            color: #237a45;
+            font-weight: bold;
+        }
+
+        .status-inactive {
+            color: #a45b20;
+            font-weight: bold;
+        }
+
+        #admin-panel {
+            display: none;
+        }
+
+        #admin-status,
+        #message {
+            padding: 15px;
+        }
+
+        #message {
+            margin-top: 12px;
+        }
+
+        @media (max-width: 550px) {
+            .admin-form {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="admin-status">Verificando acceso...</div>
+
+<div id="admin-panel">
+
+    <header class="header">
+        <a class="brand" href="../index.html">
+            <span class="brand-icon">C</span>
+            <span>CHROMA<small>ADMINISTRACIÓN</small></span>
+        </a>
+        <a href="./">← Volver al panel</a>
+    </header>
+
+    <main class="section schedules-admin">
+
+        <p class="kicker">GESTIÓN DE CONTENIDO</p>
+        <h1>Administrar <em>horarios.</em></h1>
+        <p>Programa las clases y administra los cupos disponibles.</p>
+
+        <form id="schedule-form" class="admin-form">
+
+            <h2 id="form-title">Agregar un horario</h2>
+
+            <input type="hidden" id="schedule-id">
+
+            <label for="course-id">Curso *</label>
+            <select id="course-id" required>
+                <option value="">Cargando cursos...</option>
+            </select>
+
+            <label for="day-of-week">Día de la semana *</label>
+            <select id="day-of-week" required>
+                <option value="">Selecciona un día</option>
+                <option value="0">Domingo</option>
+                <option value="1">Lunes</option>
+                <option value="2">Martes</option>
+                <option value="3">Miércoles</option>
+                <option value="4">Jueves</option>
+                <option value="5">Viernes</option>
+                <option value="6">Sábado</option>
+            </select>
+
+            <div class="form-grid">
+
+                <div>
+                    <label for="start-time">Hora de inicio *</label>
+                    <input type="time" id="start-time" required>
+                </div>
+
+                <div>
+                    <label for="end-time">Hora de finalización *</label>
+                    <input type="time" id="end-time" required>
+                </div>
+
+                <div>
+                    <label for="available-spots">Cupos disponibles</label>
+                    <input type="number" id="available-spots"
+                        min="0" step="1" placeholder="Ej. 15">
+                </div>
+
+            </div>
+
+            <label>
+                <input type="checkbox" id="schedule-active" checked
+                    style="width:auto">
+                Horario activo
+            </label>
+
+            <button type="submit" class="save-button" id="save-button">
+                Guardar horario
+            </button>
+
+            <button type="button" class="cancel-button"
+                id="cancel-button" hidden>
+                Cancelar edición
+            </button>
+
+            <div id="message" role="status"></div>
+
+        </form>
+
+        <h2>Horarios registrados</h2>
+
+        <div id="schedule-list" class="schedule-list">
+            Cargando horarios...
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/js/supabase.js"></script>
+
+<script>
+const statusElement = document.getElementById("admin-status");
+const panel = document.getElementById("admin-panel");
+const form = document.getElementById("schedule-form");
+const list = document.getElementById("schedule-list");
+const message = document.getElementById("message");
+
+const days = [
+    "Domingo", "Lunes", "Martes", "Miércoles",
+    "Jueves", "Viernes", "Sábado"
+];
+
+async function checkAccess() {
+    try {
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!sessionData.session) {
+            window.location.replace("/admin/login.html");
+            return;
+        }
+
+        const { data: isAdmin, error: adminError } =
+            await supabaseClient.rpc("is_admin");
+
+        if (adminError) throw adminError;
+
+        if (isAdmin !== true) {
+            await supabaseClient.auth.signOut();
+            window.location.replace("/admin/login.html");
+            return;
+        }
+
+        statusElement.style.display = "none";
+        panel.style.display = "block";
+
+        await loadCourses();
+        await loadSchedules();
+
+    } catch (error) {
+        statusElement.textContent =
+            "No se pudo verificar el acceso: " + error.message;
+    }
+}
+
+async function loadCourses() {
+    const select = document.getElementById("course-id");
+
+    const { data, error } = await supabaseClient
+        .from("courses")
+        .select("id, name")
+        .order("name");
+
+    if (error) throw error;
+
+    select.replaceChildren();
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Selecciona un curso";
+    select.appendChild(placeholder);
+
+    (data || []).forEach(course => {
+        const option = document.createElement("option");
+        option.value = course.id;
+        option.textContent = course.name;
+        select.appendChild(option);
+    });
+
+    if (!data || data.length === 0) {
+        placeholder.textContent = "Primero debes crear un curso";
+    }
+}
+
+async function loadSchedules() {
+    list.textContent = "Cargando horarios...";
+
+    const { data, error } = await supabaseClient
+        .from("schedules")
+        .select("*, courses(name)")
+        .order("day_of_week")
+        .order("start_time");
+
+    if (error) {
+        list.textContent = "Error al cargar horarios: " + error.message;
+        return;
+    }
+
+    list.replaceChildren();
+
+    if (!data || data.length === 0) {
+        list.textContent = "Todavía no hay horarios registrados.";
+        return;
+    }
+
+    data.forEach(schedule => {
+        const item = document.createElement("article");
+        item.className = "schedule-item";
+
+        const title = document.createElement("h3");
+        title.textContent = schedule.courses?.name || "Curso no disponible";
+
+        const day = document.createElement("p");
+        day.textContent = "Día: " + days[schedule.day_of_week];
+
+        const time = document.createElement("p");
+        time.textContent =
+            "Horario: " + schedule.start_time.slice(0, 5) +
+            " - " + schedule.end_time.slice(0, 5);
+
+        const spots = document.createElement("p");
+        spots.textContent = schedule.available_spots !== null
+            ? "Cupos disponibles: " + schedule.available_spots
+            : "Cupos: No especificados";
+
+        const status = document.createElement("p");
+        status.className = schedule.is_active
+            ? "status-active" : "status-inactive";
+        status.textContent = schedule.is_active ? "ACTIVO" : "INACTIVO";
+
+        const editButton = document.createElement("button");
+        editButton.className = "edit-button";
+        editButton.textContent = "Editar";
+        editButton.addEventListener("click", () =>
+            editSchedule(schedule)
+        );
+
+        const toggleButton = document.createElement("button");
+        toggleButton.textContent = schedule.is_active
+            ? "Desactivar" : "Activar";
+        toggleButton.addEventListener("click", () =>
+            toggleSchedule(schedule.id, !schedule.is_active)
+        );
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Eliminar";
+        deleteButton.addEventListener("click", () =>
+            deleteSchedule(schedule.id)
+        );
+
+        item.append(
+            title, day, time, spots, status,
+            editButton, toggleButton, deleteButton
+        );
+
+        list.appendChild(item);
+    });
+}
+
+function editSchedule(schedule) {
+    document.getElementById("schedule-id").value = schedule.id;
+    document.getElementById("course-id").value =
+        schedule.course_id ?? "";
+    document.getElementById("day-of-week").value =
+        String(schedule.day_of_week);
+    document.getElementById("start-time").value =
+        schedule.start_time.slice(0, 5);
+    document.getElementById("end-time").value =
+        schedule.end_time.slice(0, 5);
+    document.getElementById("available-spots").value =
+        schedule.available_spots ?? "";
+    document.getElementById("schedule-active").checked =
+        schedule.is_active !== false;
+
+    document.getElementById("form-title").textContent =
+        "Editar horario";
+    document.getElementById("save-button").textContent =
+        "Guardar cambios";
+    document.getElementById("cancel-button").hidden = false;
+
+    form.scrollIntoView({ behavior: "smooth" });
+}
+
+function resetForm() {
+    form.reset();
+
+    document.getElementById("schedule-id").value = "";
+    document.getElementById("schedule-active").checked = true;
+    document.getElementById("form-title").textContent =
+        "Agregar un horario";
+    document.getElementById("save-button").textContent =
+        "Guardar horario";
+    document.getElementById("cancel-button").hidden = true;
+
+    message.textContent = "";
+}
+
+document.getElementById("cancel-button")
+    .addEventListener("click", resetForm);
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const saveButton = document.getElementById("save-button");
+    saveButton.disabled = true;
+    message.textContent = "Guardando...";
+
+    try {
+        const id = document.getElementById("schedule-id").value;
+        const start = document.getElementById("start-time").value;
+        const end = document.getElementById("end-time").value;
+        const spotsValue = document.getElementById("available-spots").value;
+
+        if (end <= start) {
+            throw new Error(
+                "La hora de finalización debe ser posterior al inicio."
+            );
+        }
+
+        const scheduleData = {
+            course_id: Number(document.getElementById("course-id").value),
+            day_of_week: Number(document.getElementById("day-of-week").value),
+            start_time: start,
+            end_time: end,
+            available_spots: spotsValue === ""
+                ? null : Number(spotsValue),
+            is_active: document.getElementById("schedule-active").checked
+        };
+
+        if (!scheduleData.course_id) {
+            throw new Error("Selecciona un curso.");
+        }
+
+        if (scheduleData.available_spots !== null &&
+            (!Number.isInteger(scheduleData.available_spots) ||
+             scheduleData.available_spots < 0)) {
+            throw new Error("Los cupos deben ser un número entero igual o mayor a cero.");
+        }
+
+        const result = id
+            ? await supabaseClient.from("schedules")
+                .update(scheduleData).eq("id", id)
+            : await supabaseClient.from("schedules")
+                .insert([scheduleData]);
+
+        if (result.error) throw result.error;
+
+        message.textContent = "Horario guardado correctamente.";
+
+        resetForm();
+        await loadSchedules();
+
+    } catch (error) {
+        message.textContent = "Error: " + error.message;
+    } finally {
+        saveButton.disabled = false;
+    }
+});
+
+async function toggleSchedule(id, active) {
+    const action = active ? "activar" : "desactivar";
+
+    if (!confirm("¿Quieres " + action + " este horario?")) return;
+
+    const { error } = await supabaseClient
+        .from("schedules")
+        .update({ is_active: active })
+        .eq("id", id);
+
+    if (error) {
+        alert("No se pudo actualizar: " + error.message);
+        return;
+    }
+
+    await loadSchedules();
+}
+
+async function deleteSchedule(id) {
+    if (!confirm("¿Eliminar definitivamente este horario?")) return;
+
+    const { error } = await supabaseClient
+        .from("schedules")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        alert("No se pudo eliminar: " + error.message);
+        return;
+    }
+
+    await loadSchedules();
+}
+
+checkAccess();
+</script>
+
+</body>
+</html>
