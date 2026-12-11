@@ -1,0 +1,537 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administrar cursos | Chroma</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        .courses-admin {
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        .admin-form {
+            background: #efede6;
+            padding: 28px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+
+        .admin-form label {
+            display: block;
+            margin: 15px 0 6px;
+            font-weight: 600;
+        }
+
+        .admin-form input,
+        .admin-form textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font: inherit;
+        }
+
+        .admin-form textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .admin-form button,
+        .course-item button {
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 5px;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .save-button {
+            background: #29233d;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .cancel-button {
+            background: #ddd;
+            margin: 20px 0 0 8px;
+        }
+
+        .course-list {
+            display: grid;
+            gap: 16px;
+            margin-top: 25px;
+        }
+
+        .course-item {
+            display: grid;
+            grid-template-columns: 130px 1fr;
+            gap: 20px;
+            background: white;
+            border: 1px solid #e5e1da;
+            border-radius: 9px;
+            padding: 18px;
+        }
+
+        .course-item img {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .course-item h3 {
+            margin: 0 0 8px;
+        }
+
+        .course-item p {
+            margin: 5px 0;
+        }
+
+        .course-item button {
+            margin: 12px 8px 0 0;
+        }
+
+        .edit-button {
+            background: #29233d;
+            color: white;
+        }
+
+        .delete-button {
+            background: #f4d9d5;
+            color: #842d20;
+        }
+
+        .course-status {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .active-status {
+            color: #237a45;
+        }
+
+        .inactive-status {
+            color: #a45b20;
+        }
+
+        #admin-status,
+        #message {
+            padding: 15px;
+        }
+
+        #admin-panel {
+            display: none;
+        }
+
+        #message {
+            margin-top: 12px;
+        }
+
+        @media (max-width: 550px) {
+            .course-item {
+                grid-template-columns: 1fr;
+            }
+
+            .course-item img {
+                width: 100%;
+                height: 190px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="admin-status">Verificando acceso...</div>
+
+<div id="admin-panel">
+
+    <header class="header">
+        <a class="brand" href="../index.html">
+            <span class="brand-icon">C</span>
+            <span>CHROMA<small>ADMINISTRACIÓN</small></span>
+        </a>
+        <a href="./">← Volver al panel</a>
+    </header>
+
+    <main class="section courses-admin">
+
+        <p class="kicker">GESTIÓN DE CONTENIDO</p>
+        <h1>Administrar <em>cursos.</em></h1>
+        <p>Agrega, modifica y administra los cursos de Chroma.</p>
+
+        <form id="course-form" class="admin-form">
+
+            <h2 id="form-title">Agregar un curso</h2>
+
+            <input type="hidden" id="course-id">
+
+            <label for="course-name">Nombre del curso *</label>
+            <input type="text" id="course-name" required maxlength="120">
+
+            <label for="course-slug">Identificador URL *</label>
+            <input type="text" id="course-slug" required maxlength="140">
+
+            <label for="course-description">Descripción</label>
+            <textarea id="course-description"></textarea>
+
+            <div class="form-grid">
+
+                <div>
+                    <label for="course-price">Precio (MXN)</label>
+                    <input type="number" id="course-price" min="0"
+                        step="0.01" placeholder="Ej. 850">
+                </div>
+
+                <div>
+                    <label for="course-age">Edad o público</label>
+                    <input type="text" id="course-age"
+                        placeholder="Ej. Niños, jóvenes y adultos">
+                </div>
+
+            </div>
+
+            <label for="course-image">Imagen del curso</label>
+            <input type="file" id="course-image"
+                accept="image/jpeg,image/png,image/webp">
+
+            <p id="current-image"></p>
+
+            <label>
+                <input type="checkbox" id="course-active" checked
+                    style="width:auto">
+                Curso activo
+            </label>
+
+            <button type="submit" class="save-button" id="save-button">
+                Guardar curso
+            </button>
+
+            <button type="button" class="cancel-button"
+                id="cancel-button" hidden>
+                Cancelar edición
+            </button>
+
+            <div id="message" role="status"></div>
+
+        </form>
+
+        <h2>Cursos registrados</h2>
+        <div id="course-list" class="course-list">
+            Cargando cursos...
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/js/supabase.js"></script>
+
+<script>
+const statusElement = document.getElementById("admin-status");
+const panel = document.getElementById("admin-panel");
+const form = document.getElementById("course-form");
+const list = document.getElementById("course-list");
+const message = document.getElementById("message");
+
+let currentImageUrl = "";
+
+async function checkAccess() {
+    try {
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!sessionData.session) {
+            window.location.replace("/admin/login.html");
+            return;
+        }
+
+        const { data: isAdmin, error: adminError } =
+            await supabaseClient.rpc("is_admin");
+
+        if (adminError) throw adminError;
+
+        if (isAdmin !== true) {
+            await supabaseClient.auth.signOut();
+            window.location.replace("/admin/login.html");
+            return;
+        }
+
+        statusElement.style.display = "none";
+        panel.style.display = "block";
+
+        await loadCourses();
+
+    } catch (error) {
+        statusElement.textContent =
+            "No se pudo verificar el acceso: " + error.message;
+    }
+}
+
+async function loadCourses() {
+    list.textContent = "Cargando cursos...";
+
+    const { data, error } = await supabaseClient
+        .from("courses")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        list.textContent = "Error al cargar cursos: " + error.message;
+        return;
+    }
+
+    list.replaceChildren();
+
+    if (!data || data.length === 0) {
+        list.textContent = "Todavía no hay cursos registrados.";
+        return;
+    }
+
+    data.forEach(course => {
+        const item = document.createElement("article");
+        item.className = "course-item";
+
+        const image = document.createElement("img");
+        image.src = course.image_url ||
+            "https://placehold.co/300x300?text=Chroma";
+        image.alt = course.name;
+
+        const content = document.createElement("div");
+
+        const title = document.createElement("h3");
+        title.textContent = course.name;
+
+        const description = document.createElement("p");
+        description.textContent = course.description || "Sin descripción";
+
+        const price = document.createElement("p");
+        price.textContent = course.price !== null
+            ? "Precio: $" + Number(course.price).toLocaleString("es-MX") + " MXN"
+            : "Precio no definido";
+
+        const age = document.createElement("p");
+        age.textContent = "Público: " + (course.age_group || "No definido");
+
+        const status = document.createElement("p");
+        status.className = "course-status " +
+            (course.is_active ? "active-status" : "inactive-status");
+        status.textContent = course.is_active ? "ACTIVO" : "INACTIVO";
+
+        const editButton = document.createElement("button");
+        editButton.className = "edit-button";
+        editButton.textContent = "Editar";
+        editButton.addEventListener("click", () => editCourse(course));
+
+        const toggleButton = document.createElement("button");
+        toggleButton.textContent = course.is_active
+            ? "Desactivar" : "Activar";
+        toggleButton.addEventListener("click", () =>
+            toggleCourse(course.id, !course.is_active)
+        );
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Eliminar";
+        deleteButton.addEventListener("click", () =>
+            deleteCourse(course.id, course.name)
+        );
+
+        content.append(title, description, price, age, status,
+            editButton, toggleButton, deleteButton);
+
+        item.append(image, content);
+        list.appendChild(item);
+    });
+}
+
+function editCourse(course) {
+    document.getElementById("course-id").value = course.id;
+    document.getElementById("course-name").value = course.name;
+    document.getElementById("course-slug").value = course.slug;
+    document.getElementById("course-description").value =
+        course.description || "";
+    document.getElementById("course-price").value =
+        course.price ?? "";
+    document.getElementById("course-age").value =
+        course.age_group || "";
+    document.getElementById("course-active").checked = course.is_active;
+
+    currentImageUrl = course.image_url || "";
+    document.getElementById("current-image").textContent =
+        currentImageUrl ? "Imagen actual: " + currentImageUrl : "";
+
+    document.getElementById("form-title").textContent = "Editar curso";
+    document.getElementById("save-button").textContent = "Guardar cambios";
+    document.getElementById("cancel-button").hidden = false;
+
+    form.scrollIntoView({ behavior: "smooth" });
+}
+
+function resetForm() {
+    form.reset();
+    document.getElementById("course-id").value = "";
+    document.getElementById("course-active").checked = true;
+    document.getElementById("form-title").textContent = "Agregar un curso";
+    document.getElementById("save-button").textContent = "Guardar curso";
+    document.getElementById("cancel-button").hidden = true;
+    document.getElementById("current-image").textContent = "";
+    currentImageUrl = "";
+    message.textContent = "";
+}
+
+document.getElementById("cancel-button")
+    .addEventListener("click", resetForm);
+
+document.getElementById("course-name").addEventListener("input", event => {
+    if (!document.getElementById("course-id").value) {
+        document.getElementById("course-slug").value =
+            event.target.value
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "");
+    }
+});
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const saveButton = document.getElementById("save-button");
+    saveButton.disabled = true;
+    message.textContent = "Guardando...";
+
+    try {
+        const id = document.getElementById("course-id").value;
+        const file = document.getElementById("course-image").files[0];
+
+        let imageUrl = currentImageUrl;
+
+        if (file) {
+            const allowedTypes = [
+                "image/jpeg", "image/png", "image/webp"
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+                throw new Error("Formato no permitido. Usa JPG, PNG o WebP.");
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                throw new Error("La imagen no puede superar los 5 MB.");
+            }
+
+            const extension = file.type === "image/jpeg"
+                ? "jpg" : file.type.split("/")[1];
+
+            const filePath = "courses/" + Date.now() +
+                "-" + crypto.randomUUID() + "." + extension;
+
+            const { error: uploadError } = await supabaseClient
+                .storage
+                .from("chroma-images")
+                .upload(filePath, file, { upsert: false });
+
+            if (uploadError) throw uploadError;
+
+            const { data: publicData } = supabaseClient
+                .storage
+                .from("chroma-images")
+                .getPublicUrl(filePath);
+
+            imageUrl = publicData.publicUrl;
+        }
+
+        const priceValue = document.getElementById("course-price").value;
+
+        const courseData = {
+            name: document.getElementById("course-name").value.trim(),
+            slug: document.getElementById("course-slug").value.trim(),
+            description: document.getElementById("course-description").value.trim(),
+            price: priceValue === "" ? null : Number(priceValue),
+            currency: "MXN",
+            age_group: document.getElementById("course-age").value.trim(),
+            image_url: imageUrl || null,
+            is_active: document.getElementById("course-active").checked
+        };
+
+        if (!courseData.name || !courseData.slug) {
+            throw new Error("El nombre y el identificador son obligatorios.");
+        }
+
+        const result = id
+            ? await supabaseClient.from("courses")
+                .update(courseData).eq("id", id)
+            : await supabaseClient.from("courses")
+                .insert([courseData]);
+
+        if (result.error) throw result.error;
+
+        message.textContent = "Curso guardado correctamente.";
+        resetForm();
+        await loadCourses();
+
+    } catch (error) {
+        message.textContent = "Error: " + error.message;
+    } finally {
+        saveButton.disabled = false;
+    }
+});
+
+async function toggleCourse(id, active) {
+    const action = active ? "activar" : "desactivar";
+
+    if (!confirm("¿Quieres " + action + " este curso?")) return;
+
+    const { error } = await supabaseClient
+        .from("courses")
+        .update({ is_active: active })
+        .eq("id", id);
+
+    if (error) {
+        alert("No se pudo actualizar: " + error.message);
+        return;
+    }
+
+    await loadCourses();
+}
+
+async function deleteCourse(id, name) {
+    if (!confirm("¿Eliminar definitivamente el curso «" + name + "»?")) {
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("courses")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        alert("No se pudo eliminar: " + error.message);
+        return;
+    }
+
+    await loadCourses();
+}
+
+checkAccess();
+</script>
+
+</body>
+</html>
+
