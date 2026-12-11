@@ -1,12 +1,227 @@
+
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Chroma Academia de Arte: cursos y talleres creativos para niños y adultos.">
-<title>Horarios y precios | Chroma Academia de Arte</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css"></head><body><header class="header">
-<a class="brand" href="index.html"><span class="brand-icon">C</span><span>CHROMA<small>ACADEMIA DE ARTE</small></span></a>
-<button class="menu-button" aria-label="Abrir menú" aria-expanded="false">☰</button>
-<nav class="nav"><a href="index.html">Inicio</a><a href="cursos.html">Cursos</a><a href="horarios.html">Horarios y precios</a><a href="galeria.html">Galería</a><a href="contacto.html">Contacto</a><a class="nav-cta" href="inscripciones.html">Inscríbete ↗</a></nav>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Consulta los horarios, cursos y precios de Chroma Academia de Arte.">
+    <title>Horarios y precios | Chroma Academia de Arte</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+<header class="header">
+    <a class="brand" href="index.html">
+        <span class="brand-icon">C</span>
+        <span>CHROMA<small>ACADEMIA DE ARTE</small></span>
+    </a>
+
+    <button class="menu-button" aria-label="Abrir menú" aria-expanded="false">☰</button>
+
+    <nav class="nav">
+        <a href="index.html">Inicio</a>
+        <a href="cursos.html">Cursos</a>
+        <a href="horarios.html">Horarios y precios</a>
+        <a href="galeria.html">Galería</a>
+        <a href="contacto.html">Contacto</a>
+        <a class="nav-cta" href="inscripciones.html">Inscríbete ↗</a>
+    </nav>
 </header>
-<main><section class="section courses"><p class="kicker">ORGANIZA TU EXPERIENCIA</p><h1>Horarios y <em>precios.</em></h1><p class="intro-text">Estamos preparando la programación de nuestros próximos grupos y talleres.</p>
-<div class="two-col" style="margin-top:48px"><div><h2>Próximamente.</h2><p>Los horarios, duración de las clases y precios se publicarán aquí cuando estén confirmados.</p></div><div class="course-card"><div class="course-content"><span class="tag">¿TE INTERESA?</span><h3>Solicita información</h3><p>Cuéntanos qué edad tiene el participante y qué tipo de actividad te interesa. Te contactaremos con los detalles disponibles.</p><a href="inscripciones.html">Ir a inscripciones ↗</a></div></div></div></section></main><footer class="footer"><a class="brand footer-brand" href="index.html"><span class="brand-icon">C</span><span>CHROMA<small>ACADEMIA DE ARTE</small></span></a><p>Un espacio para imaginar, crear y compartir.</p><small>© <span id="year"></span> Chroma Academia de Arte</small></footer><script src="assets/js/app.js"></script></body></html>
+
+<main>
+    <section class="section courses">
+        <p class="kicker">ORGANIZA TU EXPERIENCIA</p>
+        <h1>Horarios y <em>precios.</em></h1>
+        <p class="intro-text">
+            Consulta los días, horarios y precios de nuestros cursos y talleres.
+        </p>
+
+        <div id="schedule-status" class="intro-text" style="margin-top:32px;">
+            Cargando horarios...
+        </div>
+
+        <div id="schedule-list" class="course-grid" style="margin-top:32px;"></div>
+
+        <div class="two-col" style="margin-top:48px;">
+            <div>
+                <h2>¿Tienes alguna pregunta?</h2>
+                <p>
+                    Si necesitas más información sobre un curso o quieres
+                    consultar la disponibilidad de un grupo, contáctanos.
+                </p>
+            </div>
+
+            <div class="course-card">
+                <div class="course-content">
+                    <span class="tag">¿TE INTERESA?</span>
+                    <h3>Solicita información</h3>
+                    <p>
+                        Cuéntanos qué actividad te interesa y te contactaremos
+                        con los detalles disponibles.
+                    </p>
+                    <a href="inscripciones.html">Ir a inscripciones ↗</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <a class="brand footer-brand" href="index.html">
+        <span class="brand-icon">C</span>
+        <span>CHROMA<small>ACADEMIA DE ARTE</small></span>
+    </a>
+    <p>Un espacio para imaginar, crear y compartir.</p>
+    <small>© <span id="year"></span> Chroma Academia de Arte</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase.js"></script>
+<script src="assets/js/app.js"></script>
+
+<script>
+const dayNames = [
+    "Domingo",
+    "Lunes",
+    "Martes",
+    "Miércoles",
+    "Jueves",
+    "Viernes",
+    "Sábado"
+];
+
+const statusElement = document.getElementById("schedule-status");
+const listElement = document.getElementById("schedule-list");
+
+function createTextElement(tag, className, value) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = value;
+    return element;
+}
+
+function formatPrice(price, currency) {
+    if (price === null || price === undefined) {
+        return "Consultar precio";
+    }
+
+    try {
+        return new Intl.NumberFormat("es-MX", {
+            style: "currency",
+            currency: currency || "MXN"
+        }).format(price);
+    } catch {
+        return `${price} ${currency || "MXN"}`;
+    }
+}
+
+function renderSchedule(schedule) {
+    const course = schedule.courses;
+
+    const card = document.createElement("article");
+    card.className = "course-card";
+
+    const content = document.createElement("div");
+    content.className = "course-content";
+
+    content.appendChild(
+        createTextElement("span", "tag", "HORARIO DISPONIBLE")
+    );
+
+    content.appendChild(
+        createTextElement("h3", "", course.name)
+    );
+
+    if (course.age_group) {
+        content.appendChild(
+            createTextElement("p", "", course.age_group)
+        );
+    }
+
+    content.appendChild(
+        createTextElement(
+            "p",
+            "",
+            `${dayNames[schedule.day_of_week]} · ${schedule.start_time.slice(0, 5)} a ${schedule.end_time.slice(0, 5)}`
+        )
+    );
+
+    content.appendChild(
+        createTextElement(
+            "p",
+            "",
+            `Precio: ${formatPrice(course.price, course.currency)}`
+        )
+    );
+
+    let availability = "Consultar disponibilidad";
+
+    if (schedule.available_spots !== null && schedule.available_spots !== undefined) {
+        availability = schedule.available_spots === 0
+            ? "Grupo lleno"
+            : `${schedule.available_spots} cupos disponibles`;
+    }
+
+    content.appendChild(
+        createTextElement("p", "", availability)
+    );
+
+    const link = document.createElement("a");
+    link.href = "inscripciones.html";
+    link.textContent = "Solicitar inscripción ↗";
+    content.appendChild(link);
+
+    card.appendChild(content);
+    return card;
+}
+
+async function loadSchedules() {
+    const { data, error } = await supabaseClient
+        .from("schedules")
+        .select(`
+            id,
+            day_of_week,
+            start_time,
+            end_time,
+            available_spots,
+            courses!inner (
+                id,
+                name,
+                price,
+                currency,
+                age_group,
+                is_active
+            )
+        `)
+        .eq("is_active", true)
+        .eq("courses.is_active", true)
+        .order("day_of_week")
+        .order("start_time");
+
+    if (error) {
+        console.error("Error al cargar horarios:", error);
+        statusElement.textContent =
+            "No pudimos cargar los horarios en este momento. Por favor, intenta más tarde.";
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        statusElement.textContent =
+            "Actualmente no hay horarios publicados. Vuelve pronto para consultar nuestra programación.";
+        return;
+    }
+
+    statusElement.textContent = "Estos son nuestros grupos y horarios disponibles:";
+
+    data.forEach(schedule => {
+        listElement.appendChild(renderSchedule(schedule));
+    });
+}
+
+loadSchedules();
+</script>
+</body>
+</html>
