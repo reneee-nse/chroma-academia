@@ -1,0 +1,662 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administrar galería | Chroma</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        .gallery-admin {
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        .admin-form {
+            background: #efede6;
+            padding: 28px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+
+        .admin-form label {
+            display: block;
+            margin: 15px 0 6px;
+            font-weight: 600;
+        }
+
+        .admin-form input:not([type="checkbox"]),
+        .admin-form textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font: inherit;
+        }
+
+        .admin-form textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .admin-form input[type="checkbox"] {
+            width: auto;
+        }
+
+        .admin-form button,
+        .gallery-item button {
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 5px;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .save-button,
+        .edit-button {
+            background: #29233d;
+            color: white;
+        }
+
+        .save-button {
+            margin-top: 20px;
+        }
+
+        .cancel-button {
+            background: #ddd;
+            margin: 20px 0 0 8px;
+        }
+
+        .gallery-list {
+            display: grid;
+            gap: 16px;
+            margin-top: 25px;
+        }
+
+        .gallery-item {
+            display: grid;
+            grid-template-columns: 170px 1fr;
+            gap: 20px;
+            background: white;
+            border: 1px solid #e5e1da;
+            border-radius: 9px;
+            padding: 18px;
+        }
+
+        .gallery-item img {
+            width: 170px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .gallery-item h3 {
+            margin: 0 0 8px;
+        }
+
+        .gallery-item p {
+            margin: 5px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .gallery-item button {
+            margin: 12px 8px 0 0;
+        }
+
+        .delete-button {
+            background: #f4d9d5;
+            color: #842d20;
+        }
+
+        .gallery-status {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .visible-status {
+            color: #237a45;
+        }
+
+        .hidden-status {
+            color: #a45b20;
+        }
+
+        #admin-status,
+        #message {
+            padding: 15px;
+        }
+
+        #admin-panel {
+            display: none;
+        }
+
+        #message {
+            margin-top: 12px;
+        }
+
+        #current-image {
+            overflow-wrap: anywhere;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .gallery-item {
+                grid-template-columns: 1fr;
+            }
+
+            .gallery-item img {
+                width: 100%;
+                height: 220px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="admin-status">Verificando acceso...</div>
+
+<div id="admin-panel">
+
+    <header class="header">
+        <a class="brand" href="../index.html">
+            <span class="brand-icon">C</span>
+            <span>CHROMA<small>ADMINISTRACIÓN</small></span>
+        </a>
+        <a href="./">← Volver al panel</a>
+    </header>
+
+    <main class="section gallery-admin">
+
+        <p class="kicker">GESTIÓN DE CONTENIDO</p>
+        <h1>Administrar <em>galería.</em></h1>
+        <p>Sube, organiza y administra las fotografías de Chroma.</p>
+
+        <form id="gallery-form" class="admin-form">
+
+            <h2 id="form-title">Agregar fotografía</h2>
+
+            <input type="hidden" id="gallery-id">
+
+            <label for="gallery-title">Título</label>
+            <input type="text" id="gallery-title" maxlength="150"
+                placeholder="Ej. Taller de pintura">
+
+            <label for="gallery-description">Descripción</label>
+            <textarea id="gallery-description"
+                placeholder="Describe brevemente la fotografía"></textarea>
+
+            <label for="gallery-image">Fotografía *</label>
+            <input type="file" id="gallery-image"
+                accept="image/jpeg,image/png,image/webp">
+
+            <p id="current-image"></p>
+
+            <label for="gallery-order">Orden de aparición</label>
+            <input type="number" id="gallery-order"
+                min="0" step="1" value="0">
+
+            <label>
+                <input type="checkbox" id="gallery-visible" checked>
+                Fotografía visible en la página pública
+            </label>
+
+            <button type="submit" class="save-button" id="save-button">
+                Guardar fotografía
+            </button>
+
+            <button type="button" class="cancel-button"
+                id="cancel-button" hidden>
+                Cancelar edición
+            </button>
+
+            <div id="message" role="status"></div>
+
+        </form>
+
+        <h2>Fotografías registradas</h2>
+
+        <div id="gallery-list" class="gallery-list">
+            Cargando fotografías...
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/js/supabase.js"></script>
+
+<script>
+const statusElement = document.getElementById("admin-status");
+const panel = document.getElementById("admin-panel");
+const form = document.getElementById("gallery-form");
+const list = document.getElementById("gallery-list");
+const message = document.getElementById("message");
+
+let currentImageUrl = "";
+
+const BUCKET = "chroma-images";
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+];
+
+async function checkAccess() {
+    try {
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!sessionData.session) {
+            window.location.replace("/admin/login.html");
+            return;
+        }
+
+        const { data: isAdmin, error: adminError } =
+            await supabaseClient.rpc("is_admin");
+
+        if (adminError) throw adminError;
+
+        if (isAdmin !== true) {
+            await supabaseClient.auth.signOut();
+            window.location.replace("/admin/login.html");
+            return;
+        }
+
+        statusElement.style.display = "none";
+        panel.style.display = "block";
+
+        await loadGallery();
+
+    } catch (error) {
+        statusElement.textContent =
+            "No se pudo verificar el acceso: " + error.message;
+    }
+}
+
+async function loadGallery() {
+    list.textContent = "Cargando fotografías...";
+
+    const { data, error } = await supabaseClient
+        .from("gallery_items")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        list.textContent =
+            "Error al cargar fotografías: " + error.message;
+        return;
+    }
+
+    list.replaceChildren();
+
+    if (!data || data.length === 0) {
+        list.textContent = "Todavía no hay fotografías registradas.";
+        return;
+    }
+
+    data.forEach(photo => {
+        const item = document.createElement("article");
+        item.className = "gallery-item";
+
+        const image = document.createElement("img");
+        image.src = photo.image_url;
+        image.alt = photo.title || "Fotografía de Chroma";
+        image.loading = "lazy";
+
+        const content = document.createElement("div");
+
+        const title = document.createElement("h3");
+        title.textContent = photo.title || "Sin título";
+
+        const description = document.createElement("p");
+        description.textContent =
+            photo.description || "Sin descripción";
+
+        const order = document.createElement("p");
+        order.textContent = "Orden: " + photo.sort_order;
+
+        const status = document.createElement("p");
+        status.className = "gallery-status " +
+            (photo.is_visible ? "visible-status" : "hidden-status");
+
+        status.textContent = photo.is_visible
+            ? "VISIBLE EN LA PÁGINA"
+            : "OCULTA";
+
+        const editButton = document.createElement("button");
+        editButton.className = "edit-button";
+        editButton.textContent = "Editar";
+        editButton.addEventListener("click", () => editPhoto(photo));
+
+        const toggleButton = document.createElement("button");
+        toggleButton.textContent = photo.is_visible
+            ? "Ocultar" : "Publicar";
+
+        toggleButton.addEventListener("click", () =>
+            togglePhoto(photo.id, !photo.is_visible)
+        );
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Eliminar";
+
+        deleteButton.addEventListener("click", () =>
+            deletePhoto(photo.id, photo.title, photo.image_url)
+        );
+
+        content.append(
+            title,
+            description,
+            order,
+            status,
+            editButton,
+            toggleButton,
+            deleteButton
+        );
+
+        item.append(image, content);
+        list.appendChild(item);
+    });
+}
+
+function editPhoto(photo) {
+    document.getElementById("gallery-id").value = photo.id;
+
+    document.getElementById("gallery-title").value =
+        photo.title || "";
+
+    document.getElementById("gallery-description").value =
+        photo.description || "";
+
+    document.getElementById("gallery-order").value =
+        photo.sort_order ?? 0;
+
+    document.getElementById("gallery-visible").checked =
+        photo.is_visible;
+
+    currentImageUrl = photo.image_url;
+
+    document.getElementById("current-image").textContent =
+        "Imagen actual: " + currentImageUrl;
+
+    document.getElementById("form-title").textContent =
+        "Editar fotografía";
+
+    document.getElementById("save-button").textContent =
+        "Guardar cambios";
+
+    document.getElementById("cancel-button").hidden = false;
+
+    form.scrollIntoView({ behavior: "smooth" });
+}
+
+function resetForm() {
+    form.reset();
+
+    document.getElementById("gallery-id").value = "";
+    document.getElementById("gallery-order").value = 0;
+    document.getElementById("gallery-visible").checked = true;
+
+    document.getElementById("form-title").textContent =
+        "Agregar fotografía";
+
+    document.getElementById("save-button").textContent =
+        "Guardar fotografía";
+
+    document.getElementById("cancel-button").hidden = true;
+    document.getElementById("current-image").textContent = "";
+
+    currentImageUrl = "";
+    message.textContent = "";
+}
+
+document.getElementById("cancel-button")
+    .addEventListener("click", resetForm);
+
+// Obtiene la ruta de un archivo perteneciente a nuestro bucket.
+function getStoragePath(imageUrl) {
+    if (!imageUrl) return null;
+
+    try {
+        const url = new URL(imageUrl);
+
+        const marker = "/storage/v1/object/public/" + BUCKET + "/";
+        const markerIndex = url.pathname.indexOf(marker);
+
+        if (markerIndex === -1) return null;
+
+        return decodeURIComponent(
+            url.pathname.substring(markerIndex + marker.length)
+        );
+    } catch {
+        return null;
+    }
+}
+
+// Elimina un archivo de Storage cuando pertenece a nuestro bucket.
+async function removeStorageImage(imageUrl) {
+    const path = getStoragePath(imageUrl);
+
+    if (!path) return;
+
+    const { error } = await supabaseClient
+        .storage
+        .from(BUCKET)
+        .remove([path]);
+
+    if (error) {
+        console.error("No se pudo eliminar la imagen:", error);
+        throw error;
+    }
+}
+
+async function uploadImage(file) {
+    if (!allowedTypes.includes(file.type)) {
+        throw new Error(
+            "Formato no permitido. Usa JPG, PNG o WebP."
+        );
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+        throw new Error(
+            "La imagen no puede superar los 5 MB."
+        );
+    }
+
+    const extension = file.type === "image/jpeg"
+        ? "jpg"
+        : file.type.split("/")[1];
+
+    const filePath = "gallery/" + Date.now() +
+        "-" + crypto.randomUUID() + "." + extension;
+
+    const { error: uploadError } = await supabaseClient
+        .storage
+        .from(BUCKET)
+        .upload(filePath, file, { upsert: false });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = supabaseClient
+        .storage
+        .from(BUCKET)
+        .getPublicUrl(filePath);
+
+    return data.publicUrl;
+}
+
+document.getElementById("cancel-button")
+    .addEventListener("click", resetForm);
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const saveButton = document.getElementById("save-button");
+    const file = document.getElementById("gallery-image").files[0];
+    const id = document.getElementById("gallery-id").value;
+
+    saveButton.disabled = true;
+    message.textContent = "Guardando fotografía...";
+
+    let uploadedImageUrl = "";
+
+    try {
+        if (!id && !file) {
+            throw new Error("Debes seleccionar una fotografía.");
+        }
+
+        const orderValue =
+            document.getElementById("gallery-order").value;
+
+        const order = Number(orderValue);
+
+        if (
+            orderValue === "" ||
+            !Number.isInteger(order) ||
+            order < 0
+        ) {
+            throw new Error(
+                "El orden debe ser un número entero igual o mayor a cero."
+            );
+        }
+
+        let imageUrl = currentImageUrl;
+
+        if (file) {
+            uploadedImageUrl = await uploadImage(file);
+            imageUrl = uploadedImageUrl;
+        }
+
+        const photoData = {
+            title: document.getElementById("gallery-title")
+                .value.trim() || null,
+
+            description: document.getElementById("gallery-description")
+                .value.trim() || null,
+
+            image_url: imageUrl,
+
+            sort_order: order,
+
+            is_visible: document.getElementById("gallery-visible").checked
+        };
+
+        const result = id
+            ? await supabaseClient
+                .from("gallery_items")
+                .update(photoData)
+                .eq("id", id)
+            : await supabaseClient
+                .from("gallery_items")
+                .insert([photoData]);
+
+        if (result.error) throw result.error;
+
+        // Solo después de guardar la nueva URL eliminamos la imagen anterior.
+        if (id && file && currentImageUrl) {
+            try {
+                await removeStorageImage(currentImageUrl);
+            } catch (storageError) {
+                console.error(storageError);
+                message.textContent =
+                    "Fotografía actualizada, pero no se pudo eliminar el archivo anterior de Storage.";
+                resetForm();
+                await loadGallery();
+                return;
+            }
+        }
+
+        message.textContent = "Fotografía guardada correctamente.";
+
+        resetForm();
+        await loadGallery();
+
+    } catch (error) {
+        // Si falló el registro después de subir la imagen,
+        // intentamos limpiar el archivo que acabamos de subir.
+        if (uploadedImageUrl) {
+            try {
+                await removeStorageImage(uploadedImageUrl);
+            } catch (cleanupError) {
+                console.error(
+                    "No se pudo limpiar la imagen subida:",
+                    cleanupError
+                );
+            }
+        }
+
+        message.textContent = "Error: " + error.message;
+
+    } finally {
+        saveButton.disabled = false;
+    }
+});
+
+async function togglePhoto(id, visible) {
+    const action = visible ? "publicar" : "ocultar";
+
+    if (!confirm("¿Quieres " + action + " esta fotografía?")) {
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("gallery_items")
+        .update({ is_visible: visible })
+        .eq("id", id);
+
+    if (error) {
+        alert("No se pudo actualizar: " + error.message);
+        return;
+    }
+
+    await loadGallery();
+}
+
+async function deletePhoto(id, title, imageUrl) {
+    const name = title || "esta fotografía";
+
+    if (!confirm(
+        "¿Eliminar definitivamente " + name +
+        " y su archivo de imagen?"
+    )) {
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("gallery_items")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        alert("No se pudo eliminar el registro: " + error.message);
+        return;
+    }
+
+    try {
+        await removeStorageImage(imageUrl);
+        alert("Fotografía y archivo eliminados correctamente.");
+    } catch (storageError) {
+        alert(
+            "El registro fue eliminado, pero no se pudo eliminar " +
+            "el archivo de Storage: " + storageError.message
+        );
+    }
+
+    await loadGallery();
+}
+
+checkAccess();
+</script>
+
+</body>
+</html>
+
