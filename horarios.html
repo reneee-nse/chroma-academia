@@ -35,6 +35,7 @@
     <section class="section courses">
         <p class="kicker">ORGANIZA TU EXPERIENCIA</p>
         <h1>Horarios y <em>precios.</em></h1>
+
         <p class="intro-text">
             Consulta los días, horarios y precios de nuestros cursos y talleres.
         </p>
@@ -74,7 +75,9 @@
         <span class="brand-icon">C</span>
         <span>CHROMA<small>ACADEMIA DE ARTE</small></span>
     </a>
+
     <p>Un espacio para imaginar, crear y compartir.</p>
+
     <small>© <span id="year"></span> Chroma Academia de Arte</small>
 </footer>
 
@@ -98,8 +101,13 @@ const listElement = document.getElementById("schedule-list");
 
 function createTextElement(tag, className, value) {
     const element = document.createElement(tag);
-    if (className) element.className = className;
+
+    if (className) {
+        element.className = className;
+    }
+
     element.textContent = value;
+
     return element;
 }
 
@@ -118,8 +126,69 @@ function formatPrice(price, currency) {
     }
 }
 
+// Convierte los días seleccionados en un texto legible.
+function formatDays(days) {
+    const sortedDays = [...new Set(days)].sort((a, b) => a - b);
+
+    if (
+        sortedDays.length === 5 &&
+        sortedDays.every((day, index) => day === index + 1)
+    ) {
+        return "Lunes a viernes";
+    }
+
+    if (sortedDays.length === 7) {
+        return "Todos los días";
+    }
+
+    if (
+        sortedDays.length === 6 &&
+        sortedDays.every((day, index) => day === index)
+    ) {
+        return "Domingo a viernes";
+    }
+
+    if (
+        sortedDays.length === 6 &&
+        sortedDays.every((day, index) => day === index + 1)
+    ) {
+        return "Lunes a sábado";
+    }
+
+    return sortedDays.map(day => dayNames[day]).join(", ");
+}
+
+// Agrupa registros que pertenecen al mismo curso y horario.
+function groupSchedules(schedules) {
+    const groups = new Map();
+
+    schedules.forEach(schedule => {
+        const key = [
+            schedule.courses.id,
+            schedule.start_time,
+            schedule.end_time,
+            schedule.available_spots
+        ].join("|");
+
+        if (!groups.has(key)) {
+            groups.set(key, {
+                course: schedule.courses,
+                start_time: schedule.start_time,
+                end_time: schedule.end_time,
+                available_spots: schedule.available_spots,
+                days: []
+            });
+        }
+
+        groups.get(key).days.push(schedule.day_of_week);
+    });
+
+    return Array.from(groups.values());
+}
+
+// Construye la tarjeta pública de cada grupo.
 function renderSchedule(schedule) {
-    const course = schedule.courses;
+    const course = schedule.course;
 
     const card = document.createElement("article");
     card.className = "course-card";
@@ -145,7 +214,7 @@ function renderSchedule(schedule) {
         createTextElement(
             "p",
             "",
-            `${dayNames[schedule.day_of_week]} · ${schedule.start_time.slice(0, 5)} a ${schedule.end_time.slice(0, 5)}`
+            `${formatDays(schedule.days)} · ${schedule.start_time.slice(0, 5)} a ${schedule.end_time.slice(0, 5)}`
         )
     );
 
@@ -159,7 +228,10 @@ function renderSchedule(schedule) {
 
     let availability = "Consultar disponibilidad";
 
-    if (schedule.available_spots !== null && schedule.available_spots !== undefined) {
+    if (
+        schedule.available_spots !== null &&
+        schedule.available_spots !== undefined
+    ) {
         availability = schedule.available_spots === 0
             ? "Grupo lleno"
             : `${schedule.available_spots} cupos disponibles`;
@@ -172,12 +244,14 @@ function renderSchedule(schedule) {
     const link = document.createElement("a");
     link.href = "inscripciones.html";
     link.textContent = "Solicitar inscripción ↗";
-    content.appendChild(link);
 
+    content.appendChild(link);
     card.appendChild(content);
+
     return card;
 }
 
+// Consulta los horarios activos y los agrupa antes de mostrarlos.
 async function loadSchedules() {
     const { data, error } = await supabaseClient
         .from("schedules")
@@ -203,25 +277,32 @@ async function loadSchedules() {
 
     if (error) {
         console.error("Error al cargar horarios:", error);
+
         statusElement.textContent =
             "No pudimos cargar los horarios en este momento. Por favor, intenta más tarde.";
+
         return;
     }
 
     if (!data || data.length === 0) {
         statusElement.textContent =
             "Actualmente no hay horarios publicados. Vuelve pronto para consultar nuestra programación.";
+
         return;
     }
 
-    statusElement.textContent = "Estos son nuestros grupos y horarios disponibles:";
+    const groupedSchedules = groupSchedules(data);
 
-    data.forEach(schedule => {
+    statusElement.textContent =
+        "Estos son nuestros grupos y horarios disponibles:";
+
+    groupedSchedules.forEach(schedule => {
         listElement.appendChild(renderSchedule(schedule));
     });
 }
 
 loadSchedules();
 </script>
+
 </body>
 </html>
