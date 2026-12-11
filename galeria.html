@@ -1,13 +1,223 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Chroma Academia de Arte: cursos y talleres creativos para niños y adultos.">
-<title>Galería | Chroma Academia de Arte</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css"></head><body><header class="header">
-<a class="brand" href="index.html"><span class="brand-icon">C</span><span>CHROMA<small>ACADEMIA DE ARTE</small></span></a>
-<button class="menu-button" aria-label="Abrir menú" aria-expanded="false">☰</button>
-<nav class="nav"><a href="index.html">Inicio</a><a href="cursos.html">Cursos</a><a href="horarios.html">Horarios y precios</a><a href="galeria.html">Galería</a><a href="contacto.html">Contacto</a><a class="nav-cta" href="inscripciones.html">Inscríbete ↗</a></nav>
-</header>
-<main><section class="section gallery"><p class="kicker">INSPIRACIÓN EN COLOR</p><h1>Un poco de <em>inspiración.</em></h1><p class="intro-text">Obras, procesos y momentos del universo creativo de Chroma.</p>
-<div class="gallery-grid" style="margin-top:42px"><img src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=900&q=85" alt="Obra de arte colorida"><img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=900&q=85" alt="Pintura en galería"><img src="https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=900&q=85" alt="Pintura abstracta"><img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=85" alt="Estudio artístico"></div>
-<p class="small-note">Estas imágenes son referencias visuales temporales. Más adelante podremos sustituirlas por fotografías propias de la academia.</p></section></main><footer class="footer"><a class="brand footer-brand" href="index.html"><span class="brand-icon">C</span><span>CHROMA<small>ACADEMIA DE ARTE</small></span></a><p>Un espacio para imaginar, crear y compartir.</p><small>© <span id="year"></span> Chroma Academia de Arte</small></footer><script src="assets/js/app.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="description" content="Conoce las obras, procesos y momentos creativos de Chroma Academia de Arte.">
+
+    <title>Galería | Chroma Academia de Arte</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .gallery-item {
+            overflow: hidden;
+            border-radius: 8px;
+            background: #efede6;
+        }
+
+        .gallery-item img {
+            display: block;
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .gallery-item-content {
+            padding: 18px;
+        }
+
+        .gallery-item-content h2 {
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .gallery-item-content p {
+            color: #666;
+            margin: 0;
+        }
+
+        .gallery-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .gallery-item img:not([src]),
+        .gallery-item img[src=""] {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+
+        <a class="brand" href="index.html">
+            <span class="brand-icon">C</span>
+            <span>CHROMA<small>ACADEMIA DE ARTE</small></span>
+        </a>
+
+        <button class="menu-button"
+                aria-label="Abrir menú"
+                aria-expanded="false">
+            ☰
+        </button>
+
+        <nav class="nav">
+            <a href="index.html">Inicio</a>
+            <a href="cursos.html">Cursos</a>
+            <a href="horarios.html">Horarios y precios</a>
+            <a href="galeria.html">Galería</a>
+            <a href="contacto.html">Contacto</a>
+            <a class="nav-cta" href="inscripciones.html">Inscríbete ↗</a>
+        </nav>
+
+    </header>
+
+    <main>
+
+        <section class="section gallery">
+
+            <p class="kicker">INSPIRACIÓN EN COLOR</p>
+
+            <h1>Un poco de <em>inspiración.</em></h1>
+
+            <p class="intro-text">
+                Obras, procesos y momentos del universo creativo de Chroma.
+            </p>
+
+            <div id="gallery-message" class="gallery-message">
+                Cargando fotografías...
+            </div>
+
+            <div id="gallery-grid"
+                 class="gallery-grid"
+                 style="margin-top:42px">
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+
+        <a class="brand footer-brand" href="index.html">
+            <span class="brand-icon">C</span>
+            <span>CHROMA<small>ACADEMIA DE ARTE</small></span>
+        </a>
+
+        <p>Un espacio para imaginar, crear y compartir.</p>
+
+        <small>
+            © <span id="year"></span> Chroma Academia de Arte
+        </small>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase.js"></script>
+    <script src="assets/js/app.js"></script>
+
+    <script>
+        async function loadGallery() {
+            const galleryGrid =
+                document.getElementById("gallery-grid");
+
+            const galleryMessage =
+                document.getElementById("gallery-message");
+
+            try {
+                const { data: photos, error } =
+                    await supabaseClient
+                        .from("gallery_items")
+                        .select("id, title, description, image_url, sort_order")
+                        .eq("is_visible", true)
+                        .order("sort_order", { ascending: true })
+                        .order("created_at", { ascending: false });
+
+                if (error) throw error;
+
+                galleryGrid.innerHTML = "";
+
+                if (!photos || photos.length === 0) {
+                    galleryMessage.textContent =
+                        "Próximamente compartiremos fotografías de nuestras actividades y obras.";
+
+                    return;
+                }
+
+                photos.forEach(photo => {
+                    const item = document.createElement("article");
+                    item.className = "gallery-item";
+
+                    const image = document.createElement("img");
+                    image.src = photo.image_url;
+                    image.alt = photo.title || "Fotografía de Chroma";
+                    image.loading = "lazy";
+
+                    image.addEventListener("error", () => {
+                        item.remove();
+                    });
+
+                    item.appendChild(image);
+
+                    if (photo.title || photo.description) {
+                        const content =
+                            document.createElement("div");
+
+                        content.className = "gallery-item-content";
+
+                        if (photo.title) {
+                            const title =
+                                document.createElement("h2");
+
+                            title.textContent = photo.title;
+                            content.appendChild(title);
+                        }
+
+                        if (photo.description) {
+                            const description =
+                                document.createElement("p");
+
+                            description.textContent =
+                                photo.description;
+
+                            content.appendChild(description);
+                        }
+
+                        item.appendChild(content);
+                    }
+
+                    galleryGrid.appendChild(item);
+                });
+
+                galleryMessage.style.display = "none";
+
+            } catch (error) {
+                console.error("Error al cargar la galería:", error);
+
+                galleryMessage.textContent =
+                    "No fue posible cargar la galería en este momento. Inténtalo más tarde.";
+            }
+        }
+
+        loadGallery();
+    </script>
+
+</body>
+</html>
