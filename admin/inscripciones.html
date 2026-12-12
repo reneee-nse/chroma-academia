@@ -114,7 +114,7 @@
             color: #175b91;
         }
 
-        .status-enrolled {
+        .status-confirmed {
             background: #d9f3e5;
             color: #237a45;
         }
@@ -241,7 +241,7 @@
 
             <article class="stat-card">
                 <p>Inscritos</p>
-                <strong id="enrolled-count">0</strong>
+                <strong id="confirmed-count">0</strong>
             </article>
 
         </section>
@@ -261,7 +261,7 @@
                 <option value="all">Todos los estados</option>
                 <option value="pending">Pendientes</option>
                 <option value="contacted">Contactados</option>
-                <option value="enrolled">Inscritos</option>
+                <option value="confirmed">Inscritos</option>
             </select>
 
         </div>
@@ -292,7 +292,7 @@ let registrations = [];
 const statusLabels = {
     pending: "Pendiente",
     contacted: "Contactado",
-    enrolled: "Inscrito"
+    confirmed: "Inscrito"
 };
 
 async function checkAccess() {
@@ -360,8 +360,8 @@ function updateStats() {
     document.getElementById("contacted-count").textContent =
         registrations.filter(item => item.status === "contacted").length;
 
-    document.getElementById("enrolled-count").textContent =
-        registrations.filter(item => item.status === "enrolled").length;
+    document.getElementById("confirmed-count").textContent =
+        registrations.filter(item => item.status === "confirmed").length;
 }
 
 function renderRegistrations() {
