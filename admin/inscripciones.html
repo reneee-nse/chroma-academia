@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administrar inscripciones | Chroma</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        .registrations-admin {
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+
+        #admin-status,
+        #message {
+            padding: 15px;
+        }
+
+        #admin-panel {
+            display: none;
+        }
+
+        .registration-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 16px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: #efede6;
+            padding: 22px;
+            border-radius: 9px;
+        }
+
+        .stat-card p {
+            color: #666;
+            margin: 0 0 8px;
+        }
+
+        .stat-card strong {
+            font-size: 30px;
+            color: #3A1050;
+        }
+
+        .registration-filters {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 14px;
+            margin: 25px 0;
+        }
+
+        .registration-filters input,
+        .registration-filters select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        .registration-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .registration-item {
+            background: white;
+            border: 1px solid #e5e1da;
+            border-radius: 10px;
+            padding: 22px;
+        }
+
+        .registration-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .registration-item h3 {
+            margin: 0 0 8px;
+            color: #3A1050;
+        }
+
+        .registration-item p {
+            margin: 7px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .registration-date {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .registration-status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background: #fff1cc;
+            color: #8a5a00;
+        }
+
+        .status-contacted {
+            background: #dceeff;
+            color: #175b91;
+        }
+
+        .status-enrolled {
+            background: #d9f3e5;
+            color: #237a45;
+        }
+
+        .registration-message {
+            background: #f5f2ec;
+            padding: 13px;
+            border-radius: 6px;
+            margin-top: 15px !important;
+            white-space: pre-wrap;
+        }
+
+        .registration-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .registration-actions label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .registration-actions select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font: inherit;
+        }
+
+        .registration-actions button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 5px;
+            background: #29233d;
+            color: white;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .registration-actions button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 15px;
+        }
+
+        .empty-message {
+            padding: 30px;
+            text-align: center;
+            background: #efede6;
+            border-radius: 9px;
+        }
+
+        @media (max-width: 600px) {
+            .registration-filters {
+                grid-template-columns: 1fr;
+            }
+
+            .registration-header {
+                flex-direction: column;
+            }
+
+            .registration-actions {
+                align-items: stretch;
+            }
+
+            .registration-actions select,
+            .registration-actions button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="admin-status">Verificando acceso...</div>
+
+<div id="admin-panel">
+
+    <header class="header">
+        <a class="brand" href="../index.html">
+            <img class="brand-logo"
+                src="../assets/images/logo-chroma.png"
+                alt="Logo Chroma Academia de Arte">
+            <span>CHROMA<small>ADMINISTRACIÓN</small></span>
+        </a>
+
+        <a href="./">← Volver al panel</a>
+    </header>
+
+    <main class="section registrations-admin">
+
+        <p class="kicker">GESTIÓN DE ALUMNOS</p>
+
+        <h1>Administrar <em>inscripciones.</em></h1>
+
+        <p>
+            Consulta las solicitudes recibidas y da seguimiento
+            a las personas interesadas en Chroma.
+        </p>
+
+        <section class="registration-stats">
+
+            <article class="stat-card">
+                <p>Total de solicitudes</p>
+                <strong id="total-count">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <p>Pendientes</p>
+                <strong id="pending-count">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <p>Contactados</p>
+                <strong id="contacted-count">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <p>Inscritos</p>
+                <strong id="enrolled-count">0</strong>
+            </article>
+
+        </section>
+
+        <h2>Solicitudes recibidas</h2>
+
+        <div class="registration-filters">
+
+            <input
+                type="search"
+                id="search-input"
+                placeholder="Buscar por nombre o correo..."
+                autocomplete="off"
+            >
+
+            <select id="status-filter">
+                <option value="all">Todos los estados</option>
+                <option value="pending">Pendientes</option>
+                <option value="contacted">Contactados</option>
+                <option value="enrolled">Inscritos</option>
+            </select>
+
+        </div>
+
+        <div id="message" role="status" aria-live="polite"></div>
+
+        <div id="registration-list" class="registration-list">
+            Cargando solicitudes...
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/js/supabase.js"></script>
+
+<script>
+const statusElement = document.getElementById("admin-status");
+const panel = document.getElementById("admin-panel");
+const list = document.getElementById("registration-list");
+const message = document.getElementById("message");
+const searchInput = document.getElementById("search-input");
+const statusFilter = document.getElementById("status-filter");
+
+let registrations = [];
+
+const statusLabels = {
+    pending: "Pendiente",
+    contacted: "Contactado",
+    enrolled: "Inscrito"
+};
+
+async function checkAccess() {
+    try {
+        const { data: sessionData, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!sessionData.session) {
+            window.location.replace("/admin/login.html");
+            return;
+        }
+
+        const { data: isAdmin, error: adminError } =
+            await supabaseClient.rpc("is_admin");
+
+        if (adminError) throw adminError;
+
+        if (isAdmin !== true) {
+            await supabaseClient.auth.signOut();
+            window.location.replace("/admin/login.html");
+            return;
+        }
+
+        statusElement.style.display = "none";
+        panel.style.display = "block";
+
+        await loadRegistrations();
+
+    } catch (error) {
+        statusElement.textContent =
+            "No se pudo verificar el acceso: " + error.message;
+    }
+}
+
+async function loadRegistrations() {
+    list.textContent = "Cargando solicitudes...";
+    message.textContent = "";
+
+    const { data, error } = await supabaseClient
+        .from("registrations")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        list.textContent =
+            "Error al cargar solicitudes: " + error.message;
+        return;
+    }
+
+    registrations = data || [];
+
+    updateStats();
+    renderRegistrations();
+}
+
+function updateStats() {
+    document.getElementById("total-count").textContent =
+        registrations.length;
+
+    document.getElementById("pending-count").textContent =
+        registrations.filter(item => item.status === "pending").length;
+
+    document.getElementById("contacted-count").textContent =
+        registrations.filter(item => item.status === "contacted").length;
+
+    document.getElementById("enrolled-count").textContent =
+        registrations.filter(item => item.status === "enrolled").length;
+}
+
+function renderRegistrations() {
+    const search = searchInput.value.trim().toLowerCase();
+    const selectedStatus = statusFilter.value;
+
+    const filtered = registrations.filter(item => {
+        const matchesSearch =
+            (item.student_name || "").toLowerCase().includes(search) ||
+            (item.contact_email || "").toLowerCase().includes(search);
+
+        const matchesStatus =
+            selectedStatus === "all" ||
+            item.status === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+    });
+
+    list.replaceChildren();
+
+    if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-message";
+        empty.textContent = registrations.length === 0
+            ? "Todavía no hay solicitudes registradas."
+            : "No se encontraron solicitudes con esos filtros.";
+
+        list.appendChild(empty);
+        return;
+    }
+
+    filtered.forEach(registration => {
+        const item = document.createElement("article");
+        item.className = "registration-item";
+
+        const header = document.createElement("div");
+        header.className = "registration-header";
+
+        const identity = document.createElement("div");
+
+        const name = document.createElement("h3");
+        name.textContent = registration.student_name;
+
+        const date = document.createElement("p");
+        date.className = "registration-date";
+
+        date.textContent = registration.created_at
+            ? "Recibida: " + new Date(registration.created_at)
+                .toLocaleString("es-MX", {
+                    dateStyle: "medium",
+                    timeStyle: "short"
+                })
+            : "Fecha no disponible";
+
+        identity.append(name, date);
+
+        const badge = document.createElement("span");
+        const currentStatus = registration.status || "pending";
+
+        badge.className = "registration-status status-" +
+            (statusLabels[currentStatus] ? currentStatus : "pending");
+
+        badge.textContent =
+            statusLabels[currentStatus] || "Pendiente";
+
+        header.append(identity, badge);
+
+        const email = document.createElement("p");
+        email.textContent = "Correo: " +
+            (registration.contact_email || "No proporcionado");
+
+        const phone = document.createElement("p");
+        phone.textContent = "Teléfono: " +
+            (registration.contact_phone || "No proporcionado");
+
+        const details = document.createElement("p");
+        details.className = "registration-message";
+        details.textContent = registration.message ||
+            "Sin comentarios adicionales.";
+
+        const actions = document.createElement("div");
+        actions.className = "registration-actions";
+
+        const label = document.createElement("label");
+        label.textContent = "Cambiar estado:";
+
+        const select = document.createElement("select");
+
+        Object.entries(statusLabels).forEach(([value, text]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = text;
+            select.appendChild(option);
+        });
+
+        select.value = statusLabels[currentStatus]
+            ? currentStatus : "pending";
+
+        const saveButton = document.createElement("button");
+        saveButton.type = "button";
+        saveButton.textContent = "Guardar estado";
+
+        saveButton.addEventListener("click", () => {
+            updateStatus(registration.id, select.value, saveButton);
+        });
+
+        actions.append(label, select, saveButton);
+
+        item.append(header, email, phone, details, actions);
+        list.appendChild(item);
+    });
+}
+
+async function updateStatus(id, newStatus, button) {
+    if (!statusLabels[newStatus]) return;
+
+    button.disabled = true;
+    button.textContent = "Guardando...";
+
+    try {
+        const { error } = await supabaseClient
+            .from("registrations")
+            .update({ status: newStatus })
+            .eq("id", id);
+
+        if (error) throw error;
+
+        message.textContent = "Estado actualizado correctamente.";
+        message.style.color = "#237a45";
+
+        await loadRegistrations();
+
+    } catch (error) {
+        message.textContent =
+            "No se pudo actualizar el estado: " + error.message;
+        message.style.color = "#b42318";
+
+        button.disabled = false;
+        button.textContent = "Guardar estado";
+    }
+}
+
+searchInput.addEventListener("input", renderRegistrations);
+statusFilter.addEventListener("change", renderRegistrations);
+
+checkAccess();
+</script>
+
+</body>
+</html>
