@@ -164,8 +164,10 @@ export default {
         },
         body: JSON.stringify({
           from: "Chroma Academia <notificaciones@chromaacademia.com>",
-          to: ["mbenavidesarq@yahoo.com.mx"],
-          to: ["reneee1231@gmail.com"],
+          to: [
+          "mbenavidesarq@yahoo.com.mx",
+          "rene_bena@hotmail.com"
+          ],
           subject: `Nueva solicitud de inscripción - ${String(registration.student_name).replace(/[\r\n]/g, " ")}`,
           html
         })
