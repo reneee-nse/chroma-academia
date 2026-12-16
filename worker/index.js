@@ -166,7 +166,8 @@ export default {
           from: "Chroma Academia <notificaciones@chromaacademia.com>",
           to: [
           "mbenavidesarq@yahoo.com.mx",
-          "rene_bena@hotmail.com"
+          "rene_bena@hotmail.com",
+          "pamvides@gmail.com"
           ],
           subject: `Nueva solicitud de inscripción - ${String(registration.student_name).replace(/[\r\n]/g, " ")}`,
           html
